@@ -4,24 +4,41 @@ namespace App\Http\Controllers;
 
 use App\Models\Pesanan;
 use App\Models\Pembayaran;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
     public function index()
     {
-        $menunggu = Pesanan::where('status', 'menunggu')->count();
-        $diproses = Pesanan::where('status', 'diproses')->count();
-        $selesai = Pesanan::where('status', 'selesai')->count();
-        $diambil = Pesanan::where('status', 'diambil')->count();
-        $pendapatan = Pembayaran::sum('total_harga');
+        $pesananModel = new Pesanan();
+        $tablePesanan = $pesananModel->getTable();
+        $pkPesanan = $pesananModel->getKeyName() ?: 'id_pesanan';
 
-        // 5 pesanan terakhir
+        $rows = DB::table($tablePesanan)->get();
+
+        $statusCounts = [];
+        foreach ($rows as $row) {
+            $rawStatus = $row->status ?? '';
+            $key = strtolower(trim((string) $rawStatus));
+            if ($key === '') {
+                $key = 'kosong';
+            }
+            $statusCounts[$key] = ($statusCounts[$key] ?? 0) + 1;
+        }
+
+        $menunggu = (int) ($statusCounts['menunggu'] ?? $statusCounts['pending'] ?? 0);
+        $diproses = (int) ($statusCounts['diproses'] ?? $statusCounts['proses'] ?? $statusCounts['dicuci'] ?? 0);
+        $selesai  = (int) ($statusCounts['selesai'] ?? $statusCounts['siap'] ?? 0);
+        $diambil  = (int) ($statusCounts['diambil'] ?? $statusCounts['selesai_diambil'] ?? 0);
+
+        $totalPesanan = $rows->count();
+        $pendapatan   = (float) Pembayaran::sum('total_harga');
+
         $pesananTerbaru = Pesanan::with(['user', 'pembayaran'])
-            ->orderBy('id_pesanan', 'desc')
+            ->orderBy($pkPesanan, 'desc')
             ->limit(5)
             ->get();
 
-        // Data pendapatan per tanggal (7 tanggal pembayaran terakhir) untuk grafik
         $riwayatBayar = Pembayaran::selectRaw('DATE(tgl_bayar) as tanggal, SUM(total_harga) as total')
             ->groupBy('tanggal')
             ->orderBy('tanggal', 'asc')
@@ -38,6 +55,8 @@ class DashboardController extends Controller
             'diproses',
             'selesai',
             'diambil',
+            'totalPesanan',
+            'statusCounts',
             'pendapatan',
             'pesananTerbaru',
             'chartTanggal',
