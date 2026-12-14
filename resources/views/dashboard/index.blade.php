@@ -1,51 +1,75 @@
 @extends('layouts.admin')
 @section('title', 'Dashboard Admin - Trias Laundry')
 @section('admin_content')
-<h1 class="text-lg font-bold text-neutral-800 mb-4">Dashboard</h1>
+@php
+    $rekapStatusText = collect($statusCounts ?? [])
+        ->map(fn($jml, $st) => "{$st}: {$jml}")
+        ->implode(' | ');
+@endphp
 
-<!-- Ringkasan Angka (Bernomor 1 - 4) -->
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-    <div class="border border-neutral-300 rounded-lg p-4 bg-neutral-50">
-        <div class="flex items-center justify-between text-xs text-neutral-500">
+<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+    <h1 class="text-lg font-bold text-neutral-800 dark:text-neutral-100">Dashboard</h1>
+    <span class="text-xs text-neutral-500 dark:text-neutral-400">
+        Total Pesanan: <strong class="text-neutral-800 dark:text-neutral-200">{{ $totalPesanan ?? 0 }}</strong>
+    </span>
+</div>
+
+@if(!empty($rekapStatusText))
+    <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mb-4">
+        Rincian status di database: {{ $rekapStatusText }}
+    </p>
+@endif
+
+<!-- Ringkasan Angka (Bernomor 1 - 5) -->
+<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
+    <div class="border border-neutral-300 dark:border-neutral-700 rounded-lg p-4 bg-neutral-50 dark:bg-neutral-900">
+        <div class="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
             <span>Menunggu</span>
             <span class="font-bold text-amber-500">#1</span>
         </div>
-        <p class="text-xl font-bold text-neutral-800 mt-1">{{ $menunggu }}</p>
+        <p class="text-xl font-bold text-neutral-800 dark:text-neutral-100 mt-1">{{ $menunggu }}</p>
     </div>
-    <div class="border border-neutral-300 rounded-lg p-4 bg-neutral-50">
-        <div class="flex items-center justify-between text-xs text-neutral-500">
+    <div class="border border-neutral-300 dark:border-neutral-700 rounded-lg p-4 bg-neutral-50 dark:bg-neutral-900">
+        <div class="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
             <span>Diproses</span>
             <span class="font-bold text-sky-500">#2</span>
         </div>
-        <p class="text-xl font-bold text-neutral-800 mt-1">{{ $diproses }}</p>
+        <p class="text-xl font-bold text-neutral-800 dark:text-neutral-100 mt-1">{{ $diproses }}</p>
     </div>
-    <div class="border border-neutral-300 rounded-lg p-4 bg-neutral-50">
-        <div class="flex items-center justify-between text-xs text-neutral-500">
+    <div class="border border-neutral-300 dark:border-neutral-700 rounded-lg p-4 bg-neutral-50 dark:bg-neutral-900">
+        <div class="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
             <span>Selesai</span>
             <span class="font-bold text-emerald-500">#3</span>
         </div>
-        <p class="text-xl font-bold text-neutral-800 mt-1">{{ $selesai }}</p>
+        <p class="text-xl font-bold text-neutral-800 dark:text-neutral-100 mt-1">{{ $selesai }}</p>
     </div>
-    <div class="border border-neutral-300 rounded-lg p-4 bg-neutral-50">
-        <div class="flex items-center justify-between text-xs text-neutral-500">
-            <span>Pendapatan</span>
-            <span class="font-bold text-indigo-500">#4</span>
+    <div class="border border-neutral-300 dark:border-neutral-700 rounded-lg p-4 bg-neutral-50 dark:bg-neutral-900">
+        <div class="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
+            <span>Diambil</span>
+            <span class="font-bold text-violet-500">#4</span>
         </div>
-        <p class="text-xl font-bold text-neutral-800 mt-1">Rp {{ number_format($pendapatan, 0, ',', '.') }}</p>
+        <p class="text-xl font-bold text-neutral-800 dark:text-neutral-100 mt-1">{{ $diambil }}</p>
+    </div>
+    <div class="border border-neutral-300 dark:border-neutral-700 rounded-lg p-4 bg-neutral-50 dark:bg-neutral-900">
+        <div class="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
+            <span>Pendapatan</span>
+            <span class="font-bold text-indigo-500">#5</span>
+        </div>
+        <p class="text-xl font-bold text-neutral-800 dark:text-neutral-100 mt-1">Rp {{ number_format($pendapatan, 0, ',', '.') }}</p>
     </div>
 </div>
 
 <!-- Grafik Status Pesanan & Pendapatan -->
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-7">
-    <div class="border border-neutral-300 rounded-lg p-4 bg-white">
-        <h2 class="text-sm font-bold text-neutral-800 mb-3">Grafik Status Pesanan</h2>
+    <div class="border border-neutral-300 dark:border-neutral-700 rounded-lg p-4 bg-white dark:bg-neutral-900">
+        <h2 class="text-sm font-bold text-neutral-800 dark:text-neutral-100 mb-3">Grafik Status Pesanan</h2>
         <div class="h-56">
             <canvas id="grafikStatus"></canvas>
         </div>
     </div>
 
-    <div class="border border-neutral-300 rounded-lg p-4 bg-white">
-        <h2 class="text-sm font-bold text-neutral-800 mb-3">Grafik Pendapatan</h2>
+    <div class="border border-neutral-300 dark:border-neutral-700 rounded-lg p-4 bg-white dark:bg-neutral-900">
+        <h2 class="text-sm font-bold text-neutral-800 dark:text-neutral-100 mb-3">Grafik Pendapatan</h2>
         <div class="h-56">
             <canvas id="grafikPendapatan"></canvas>
         </div>
@@ -53,10 +77,10 @@
 </div>
 
 <!-- 5 Pesanan Terakhir (Tabel Bernomor 1 - 5) -->
-<h2 class="text-base font-bold text-neutral-800 mb-3">5 Pesanan Terakhir</h2>
-<div class="border border-neutral-300 rounded-lg overflow-x-auto">
+<h2 class="text-base font-bold text-neutral-800 dark:text-neutral-100 mb-3">5 Pesanan Terakhir</h2>
+<div class="border border-neutral-300 dark:border-neutral-700 rounded-lg overflow-x-auto">
     <table class="w-full text-left text-sm border-collapse">
-        <thead class="bg-neutral-200 border-b border-neutral-300">
+        <thead class="bg-neutral-200 dark:bg-neutral-800 border-b border-neutral-300 dark:border-neutral-700">
             <tr>
                 <th class="p-3 w-14 text-center">No</th>
                 <th class="p-3">Kode</th>
@@ -65,12 +89,12 @@
                 <th class="p-3">Aksi</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-neutral-200">
+        <tbody class="divide-y divide-neutral-200 dark:divide-neutral-800">
             @forelse($pesananTerbaru as $index => $p)
             <tr>
-                <td class="p-3 text-center font-semibold text-neutral-700">{{ $index + 1 }}</td>
+                <td class="p-3 text-center font-semibold text-neutral-700 dark:text-neutral-300">{{ $index + 1 }}</td>
                 <td class="p-3 font-medium">{{ $p->kode_pesanan }}</td>
-                <td class="p-3">{{ $p->user->nama }}</td>
+                <td class="p-3">{{ $p->user->nama ?? '-' }}</td>
                 <td class="p-3 capitalize">{{ $p->status }}</td>
                 <td class="p-3">
                     <a href="{{ route('kasir.index', ['id_pesanan' => $p->id_pesanan]) }}"
@@ -99,12 +123,12 @@ function renderDashboardCharts() {
     const gridColor = isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(0, 0, 0, 0.08)';
 
     const barBgColors = isDark
-        ? ['rgba(251, 191, 36, 0.85)', 'rgba(56, 189, 248, 0.85)', 'rgba(52, 211, 153, 0.85)', 'rgba(129, 140, 248, 0.85)']
-        : ['rgba(245, 158, 11, 0.85)', 'rgba(14, 165, 233, 0.85)', 'rgba(16, 185, 129, 0.85)', 'rgba(99, 102, 241, 0.85)'];
+        ? ['rgba(251, 191, 36, 0.85)', 'rgba(56, 189, 248, 0.85)', 'rgba(52, 211, 153, 0.85)', 'rgba(167, 139, 250, 0.85)']
+        : ['rgba(245, 158, 11, 0.85)', 'rgba(14, 165, 233, 0.85)', 'rgba(16, 185, 129, 0.85)', 'rgba(139, 92, 246, 0.85)'];
 
     const barBorderColors = isDark
-        ? ['#fbbf24', '#38bdf8', '#34d399', '#818cf8']
-        : ['#d97706', '#0284c7', '#059669', '#4f46e5'];
+        ? ['#fbbf24', '#38bdf8', '#34d399', '#a78bfa']
+        : ['#d97706', '#0284c7', '#059669', '#7c3aed'];
 
     const lineStrokeColor = isDark ? '#38bdf8' : '#0284c7';
     const lineFillColor = isDark ? 'rgba(56, 189, 248, 0.22)' : 'rgba(2, 132, 199, 0.16)';
