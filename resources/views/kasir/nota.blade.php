@@ -1,7 +1,66 @@
 @extends('layouts.app')
 @section('title', 'Nota ' . $pesanan->kode_pesanan)
 @section('content')
-<div class="max-w-sm mx-auto my-8 bg-white border border-neutral-300 p-6 text-sm font-mono text-left">
+<style>
+    .stempel-bulat-nota {
+        width: 106px;
+        height: 106px;
+        border-radius: 9999px;
+        border: 2.5px solid #1e3a8a;
+        color: #1e3a8a;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 10px;
+        transform: rotate(-10deg);
+        user-select: none;
+        background: transparent;
+        box-sizing: border-box;
+    }
+
+    .stempel-bulat-nota .cap-brand {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 9.5px;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        line-height: 1.2;
+        border-bottom: 1.5px solid #1e3a8a;
+        padding-bottom: 4px;
+        margin-bottom: 4px;
+        width: 100%;
+    }
+
+    .stempel-bulat-nota .cap-status {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        line-height: 1.1;
+    }
+
+    @media print {
+        body {
+            background: #ffffff !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+
+        .stempel-bulat-nota,
+        .stempel-bulat-nota * {
+            color: #1e3a8a !important;
+            border-color: #1e3a8a !important;
+            -webkit-text-fill-color: #1e3a8a !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+    }
+</style>
+
+<div class="max-w-sm mx-auto my-8 bg-white border border-neutral-300 p-6 text-sm font-mono text-left text-neutral-900">
     <!-- Header & Alamat Lengkap -->
     <div class="text-center border-b border-dashed border-neutral-400 pb-3 mb-3">
         <h2 class="font-bold text-base tracking-wide text-neutral-900">TRIAS LAUNDRY</h2>
@@ -69,31 +128,22 @@
         <span>Rp {{ number_format($pesanan->total_harga, 0, ',', '.') }}</span>
     </div>
 
-    <!-- Cap / Stempel Resmi -->
-    <div class="mt-5 pt-3 border-t border-dashed border-neutral-300 flex items-end justify-between text-[11px]">
-        <div class="text-neutral-500 leading-tight text-left">
+    <!-- Cap Bulat Biru TRIAS LAUNDRY - LUNAS -->
+    <div class="mt-5 pt-3 border-t border-dashed border-neutral-300 flex items-center justify-between gap-2 text-[11px]">
+        <div class="text-neutral-600 leading-tight text-left">
             <p>Terima kasih telah</p>
             <p>mempercayakan cucian Anda.</p>
         </div>
 
-        <div class="relative w-28 h-20 flex items-center justify-center select-none">
-            <div class="w-24 h-16 border-2 border-neutral-700 rounded-lg -rotate-12 flex flex-col items-center justify-center text-center px-1.5 py-1 text-neutral-800">
-                <span class="text-[8px] font-bold tracking-widest uppercase border-b border-neutral-500 pb-0.5 w-full">
-                    CAP RESMI
-                </span>
-                <span class="text-[10px] font-extrabold tracking-tight leading-tight mt-0.5">
-                    TRIAS LAUNDRY
-                </span>
-                <span class="text-[8px] font-semibold uppercase tracking-wider text-neutral-700">
-                    {{ $pesanan->pembayaran ? 'LUNAS' : 'TERCATAT' }}
-                </span>
-            </div>
+        <div class="stempel-bulat-nota shrink-0">
+            <span class="cap-brand">TRIAS LAUNDRY</span>
+            <span class="cap-status">{{ $pesanan->pembayaran ? 'LUNAS' : 'TERCATAT' }}</span>
         </div>
     </div>
 
     <div class="mt-6 flex gap-2 no-print">
-        <button onclick="window.print()" class="w-full py-2 bg-neutral-700 text-white text-xs rounded">Cetak Nota</button>
-        <a href="{{ route('kasir.index') }}" class="w-full py-2 bg-neutral-200 text-center text-xs rounded">Kembali</a>
+        <button onclick="window.print()" class="w-full py-2 bg-neutral-700 text-white text-xs rounded cursor-pointer">Cetak Nota</button>
+        <a href="{{ route('kasir.index') }}" class="w-full py-2 bg-neutral-200 text-neutral-900 text-center text-xs rounded">Kembali</a>
     </div>
 </div>
 @endsection
